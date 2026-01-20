@@ -7,15 +7,6 @@ load_dotenv()
 API_KEY = os.getenv("API_KEY")
 API_URL = "https://api.api-ninjas.com/v1/animals"
 
-def main():
-    """
-    Prompts the user for an animal name, fetches related data from an external API,
-    and generates an HTML webpage displaying the animal information.
-    """
-    animal_name = input("Please enter an animal: ").strip()
-    animals = fetch_data(animal_name)
-    editing_html(animals)
-
 def fetch_data(animal_name):
     """Fetches animal data from the Ninja API"""
     headers = {"X-Api-Key": API_KEY}
@@ -28,45 +19,35 @@ def fetch_data(animal_name):
         print("API error:", response.status_code, response.text)
         return []
 
-def editing_html(animals):
+def editing_html(animals, animal_name):
     """
     Inserts generated animal HTML into a template file and writes the output file.
     """
     try:
-        # Read the HTML template
         with open("animals_template.html", "r", encoding="utf-8") as f:
             html_template = f.read()
 
-        try:
-            html_output = html_template.replace(
-                "{{ANIMALS}}",
-                generate_html(animals)
-            )
-        except Exception as e:
-            raise RuntimeError("Error while generating HTML content") from e
+        html_output = html_template.replace(
+            "{{ANIMALS}}",
+            generate_html(animals, animal_name)
+        )
 
         with open("animals_output.html", "w", encoding="utf-8") as f:
             f.write(html_output)
 
         print("Website generated successfully: animals_output.html")
 
-    except FileNotFoundError as e:
-        print(f"File not found: {e.filename}")
-
-    except PermissionError as e:
-        print(f"Permission denied when accessing file: {e.filename}")
-
-    except UnicodeDecodeError:
-        print("Encoding error while reading the template file")
-
-    except IOError as e:
-        print(f"General file I/O error: {e}")
-
     except Exception as e:
-        print(f"Unexpected error: {e}")
+        print(f"Error while generating the website: {e}")
 
-def generate_html(data):
+def generate_html(data, animal_name):
     """Generates the full HTML block from a list of animals"""
+    if not data:
+        return f'''
+                <h2 class="error-message">
+                    The animal "{animal_name}" doesn't exist.
+                </h2>
+            '''
     return "".join(serialize_animal(animal) for animal in data)
 
 def serialize_animal(animal):
@@ -87,6 +68,15 @@ def serialize_animal(animal):
           </p>
         </li>
     '''
+
+def main():
+    """
+    Prompts the user for an animal name, fetches related data from an external API,
+    and generates an HTML webpage displaying the animal information.
+    """
+    animal_name = input("Please enter an animal: ").strip()
+    animals = fetch_data(animal_name)
+    editing_html(animals, animal_name)
 
 if __name__ == "__main__":
     main()
