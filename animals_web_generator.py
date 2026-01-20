@@ -8,6 +8,10 @@ API_KEY = os.getenv("API_KEY")
 API_URL = "https://api.api-ninjas.com/v1/animals"
 
 def main():
+    """
+    Prompts the user for an animal name, fetches related data from an external API,
+    and generates an HTML webpage displaying the animal information.
+    """
     animal_name = input("Please enter an animal: ").strip()
     animals = fetch_data(animal_name)
     editing_html(animals)
@@ -25,6 +29,9 @@ def fetch_data(animal_name):
         return []
 
 def editing_html(animals):
+    """
+    Inserts generated animal HTML into a template file and writes the output file.
+    """
     try:
         # Read the HTML template
         with open("animals_template.html", "r", encoding="utf-8") as f:
