@@ -24,5 +24,40 @@ def fetch_data(animal_name):
         print("API error:", response.status_code, response.text)
         return []
 
+def editing_html(animals):
+    try:
+        # Read the HTML template
+        with open("animals_template.html", "r", encoding="utf-8") as f:
+            html_template = f.read()
+
+        try:
+            html_output = html_template.replace(
+                "{{ANIMALS}}",
+                generate_html(animals)
+            )
+        except Exception as e:
+            raise RuntimeError("Error while generating HTML content") from e
+
+        with open("animals_output.html", "w", encoding="utf-8") as f:
+            f.write(html_output)
+
+        print("Website generated successfully: animals_output.html")
+
+    except FileNotFoundError as e:
+        print(f"File not found: {e.filename}")
+
+    except PermissionError as e:
+        print(f"Permission denied when accessing file: {e.filename}")
+
+    except UnicodeDecodeError:
+        print("Encoding error while reading the template file")
+
+    except IOError as e:
+        print(f"General file I/O error: {e}")
+
+    except Exception as e:
+        print(f"Unexpected error: {e}")
+
+
 if __name__ == "__main__":
     main()
