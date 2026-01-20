@@ -62,5 +62,24 @@ def generate_html(data):
     """Generates the full HTML block from a list of animals"""
     return "".join(serialize_animal(animal) for animal in data)
 
+def serialize_animal(animal):
+    """Converts one animal dictionary to an HTML card"""
+    name = animal.get("name", "Unknown")
+    characteristics = animal.get("characteristics", {})
+    diet = characteristics.get("diet", "No information")
+    location = " and ".join(animal.get("locations", ["No information"]))
+    animal_type = characteristics.get("type", "No information")
+
+    return f'''
+        <li class="cards__item">
+          <div class="card__title">{name}</div>
+          <p class="card__text">
+              <strong>Diet:</strong> {diet}<br/>
+              <strong>Location:</strong> {location}<br/>
+              <strong>Type:</strong> {animal_type}<br/>
+          </p>
+        </li>
+    '''
+
 if __name__ == "__main__":
     main()
