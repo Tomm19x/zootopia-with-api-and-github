@@ -58,6 +58,9 @@ def editing_html(animals):
     except Exception as e:
         print(f"Unexpected error: {e}")
 
+def generate_html(data):
+    """Generates the full HTML block from a list of animals"""
+    return "".join(serialize_animal(animal) for animal in data)
 
 if __name__ == "__main__":
     main()
